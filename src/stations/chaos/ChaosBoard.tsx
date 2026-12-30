@@ -7,9 +7,10 @@ import { Label, LabelLayer } from "../../world/Label";
 import FitCamera from "../../world/FitCamera";
 import Bloom from "../../world/Bloom";
 import { glow } from "../../world/glow";
+import { THEME } from "../../theme";
 
 const CAMERA: [number, number, number] = [0, 14.5, 14.5];
-const COLORS: Record<Status, string> = { healthy: "#3ddccb", degraded: "#ffb454", down: "#ff5d73" };
+const COLORS: Record<Status, string> = { healthy: THEME.primary, degraded: THEME.secondary, down: "#ff5d73" };
 const MIT_SHORT: Record<Mitigation, string> = { none: "Unprotected", breaker: "Breaker", retry: "Retry x3", fallback: "Stale cache" };
 
 interface Props {
@@ -97,7 +98,7 @@ function Flow({ a, b, active, hot }: { a: THREE.Vector3; b: THREE.Vector3; activ
       {[0, 1, 2].map((i) => (
         <mesh key={i} ref={(el) => { refs.current[i] = el; }}>
           <boxGeometry args={[0.1, 0.1, 0.1]} />
-          <meshBasicMaterial color={glow(hot ? "#ff5d73" : "#ffd27a", 3)} toneMapped={false} />
+          <meshBasicMaterial color={glow(hot ? "#ff5d73" : "#b8f6ff", 3)} toneMapped={false} />
         </mesh>
       ))}
     </>
@@ -112,12 +113,12 @@ export default function ChaosBoard({ arch, setup, outcome, selected, onSelect, o
       <Canvas dpr={[1, bloom ? 1.5 : 2]} camera={{ position: CAMERA, fov: 40, near: 0.1, far: 80 }} onPointerMissed={() => onSelect(null)}>
         <LabelLayer value={layer}>
           <FitCamera base={CAMERA} wideAspect={1.0} />
-          <color attach="background" args={["#090a14"]} />
-          <fog attach="fog" args={["#090a14", 45, 110]} />
+          <color attach="background" args={[THEME.bg]} />
+          <fog attach="fog" args={[THEME.bg, 45, 110]} />
           <hemisphereLight args={["#8d98e8", "#1a1030", 1.2]} />
           <directionalLight position={[5, 10, 6]} intensity={1.4} color="#e4e8ff" />
           <mesh position={[0, -0.12, 0]}><cylinderGeometry args={[7.6, 7.2, 0.24, 10]} /><meshStandardMaterial color="#141830" flatShading /></mesh>
-          <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[7.48, 7.54, 10]} /><meshBasicMaterial color={glow("#ffb454", 0.9)} toneMapped={false} /></mesh>
+          <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[7.48, 7.54, 10]} /><meshBasicMaterial color={glow(THEME.secondary, 0.9)} toneMapped={false} /></mesh>
           {arch.edges.map((e) => {
             const pa = pos.get(e.from)!, pb = pos.get(e.to)!;
             const a = new THREE.Vector3(pa[0], 0.6, pa[2]);
@@ -126,7 +127,7 @@ export default function ChaosBoard({ arch, setup, outcome, selected, onSelect, o
             const key = edgeKey(e);
             const mit = setup.mitigations[key] ?? "none";
             const spreading = outcome.spreading.includes(key);
-            const color = spreading ? "#ff5d73" : mit !== "none" ? "#3ddccb" : "#5b6399";
+            const color = spreading ? "#ff5d73" : mit !== "none" ? THEME.primary : "#5b6399";
             return (
               <group key={key}>
                 <Line points={[a, b]} color={color} lineWidth={spreading ? 3 : 1.8} transparent opacity={0.9} dashed={e.kind !== "hard"} dashSize={0.25} gapSize={0.18} />

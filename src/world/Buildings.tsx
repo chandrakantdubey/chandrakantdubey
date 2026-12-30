@@ -38,7 +38,7 @@ function Windows({ rows, width, y0, z, tint, k }: { rows: number; width: number;
 }
 
 /** Project Reanimate: a lab with a Tesla coil that crackles. */
-function Lab({ tint, lit, animate }: P) {
+export function Lab({ tint, lit, animate }: P) {
   const arcs = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (!arcs.current || !animate) return;
@@ -71,7 +71,7 @@ function Lab({ tint, lit, animate }: P) {
 }
 
 /** EVerest on QNX: a charging canopy and a van whose battery fills. */
-function Charger({ tint, lit, animate }: P) {
+export function Charger({ tint, lit, animate }: P) {
   const bar = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => {
     if (!bar.current) return;
@@ -105,7 +105,7 @@ function Charger({ tint, lit, animate }: P) {
 }
 
 /** Blast Radius: a radar tower sending pulse rings across the ground. */
-function Radar({ tint, lit, animate }: P) {
+export function Radar({ tint, lit, animate }: P) {
   const dish = useRef<THREE.Group>(null);
   const rings = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ clock }, dt) => {
@@ -139,7 +139,7 @@ function Radar({ tint, lit, animate }: P) {
 }
 
 /** Loomix: a tall phone with a voice halo that breathes. */
-function Phone({ tint, lit, animate }: P) {
+export function Phone({ tint, lit, animate }: P) {
   const halo = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -174,8 +174,47 @@ function Phone({ tint, lit, animate }: P) {
   );
 }
 
+/** Mercury: the logo's silver planet and orbit, hovering over a phone with an on-device chip. */
+export function Planet({ tint, lit, animate }: P) {
+  const orbit = useRef<THREE.Group>(null);
+  const globe = useRef<THREE.Group>(null);
+  useFrame(({ clock }, dt) => {
+    if (!animate) return;
+    if (orbit.current) orbit.current.rotation.y += dt * 1.2;
+    if (globe.current) globe.current.position.y = 2.35 + Math.sin(clock.elapsedTime * 1.4) * 0.1;
+  });
+  return (
+    <Base>
+      {/* Phone lying back on a stand */}
+      <group position={[0, 0.55, 0.1]} rotation={[-0.35, 0, 0]}>
+        <mesh><boxGeometry args={[1.0, 0.08, 1.7]} /><meshStandardMaterial color="#14182b" flatShading /></mesh>
+        <mesh position={[0, 0.045, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.9, 1.55]} /><meshBasicMaterial color="#060a1c" /></mesh>
+        {/* On-device chip */}
+        <mesh position={[0, 0.07, 0.15]}><boxGeometry args={[0.42, 0.05, 0.42]} /><meshStandardMaterial color="#2a3060" metalness={0.6} roughness={0.3} /></mesh>
+        <mesh position={[0, 0.1, 0.15]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[0.24, 0.24]} /><meshBasicMaterial color={glow(tint, lit ? 3 : 2.2)} toneMapped={false} /></mesh>
+        {[-0.15, -0.05, 0.05, 0.15].map((o) => (
+          <group key={o}>
+            <mesh position={[o, 0.075, 0.42]}><boxGeometry args={[0.03, 0.02, 0.12]} /><meshBasicMaterial color={glow(tint, 1.6)} toneMapped={false} /></mesh>
+            <mesh position={[o, 0.075, -0.12]}><boxGeometry args={[0.03, 0.02, 0.12]} /><meshBasicMaterial color={glow(tint, 1.6)} toneMapped={false} /></mesh>
+          </group>
+        ))}
+      </group>
+      <mesh position={[0, 0.3, -0.45]}><boxGeometry args={[0.5, 0.45, 0.12]} /><meshStandardMaterial color={TRIM} /></mesh>
+      {/* Planet with orbit and satellite */}
+      <group ref={globe} position={[0, 2.35, 0]}>
+        <mesh><sphereGeometry args={[0.62, 32, 24]} /><meshStandardMaterial color="#dfe5f5" metalness={0.35} roughness={0.25} emissive="#7d8bc4" emissiveIntensity={lit ? 0.5 : 0.3} /></mesh>
+        <group ref={orbit} rotation={[0.35, 0, 0.25]}>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[1.05, 0.035, 8, 64]} /><meshBasicMaterial color={glow(tint, 2)} toneMapped={false} /></mesh>
+          <mesh position={[1.05, 0, 0]}><sphereGeometry args={[0.1, 12, 10]} /><meshBasicMaterial color={glow("#ffffff", 3)} toneMapped={false} /></mesh>
+        </group>
+      </group>
+      <pointLight position={[0, 2.3, 0.8]} color={tint} intensity={lit ? 8 : 4} distance={5} />
+    </Base>
+  );
+}
+
 /** RepoReady: shipping containers and a gantry crane. */
-function Crane({ tint, lit, animate }: P) {
+export function Crane({ tint, lit, animate }: P) {
   const hook = useRef<THREE.Group>(null);
   useFrame(({ clock }) => {
     if (hook.current && animate) hook.current.position.x = Math.sin(clock.elapsedTime * 0.6) * 0.6;
@@ -199,7 +238,7 @@ function Crane({ tint, lit, animate }: P) {
 }
 
 /** Jan Aushadhi Counter: a pharmacy with a turning green cross. */
-function Pharmacy({ tint, lit, animate }: P) {
+export function Pharmacy({ tint, lit, animate }: P) {
   const cross = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (cross.current && animate) cross.current.rotation.y += dt * 0.9; });
   return (
@@ -218,7 +257,7 @@ function Pharmacy({ tint, lit, animate }: P) {
 }
 
 /** Skybreak: a target stand with orbs that pop in and out. */
-function Target({ tint, lit, animate }: P) {
+export function Target({ tint, lit, animate }: P) {
   const orbs = useRef<(THREE.Mesh | null)[]>([]);
   useFrame(({ clock }) => {
     const t = clock.elapsedTime;
@@ -252,7 +291,7 @@ function Target({ tint, lit, animate }: P) {
 }
 
 /** AI Concepts Atlas: a columned library with a wireframe globe. */
-function Library({ tint, lit, animate }: P) {
+export function Library({ tint, lit, animate }: P) {
   const globe = useRef<THREE.Group>(null);
   useFrame((_, dt) => { if (globe.current && animate) { globe.current.rotation.y += dt * 0.5; globe.current.rotation.x += dt * 0.2; } });
   return (
@@ -274,7 +313,7 @@ function Library({ tint, lit, animate }: P) {
 }
 
 /** cli-silly: a tall server tower with a glowing prompt. */
-function PromptTower({ tint, lit, animate }: P) {
+export function PromptTower({ tint, lit, animate }: P) {
   const cursor = useRef<THREE.Mesh>(null);
   useFrame(({ clock }) => { if (cursor.current) cursor.current.visible = !animate || Math.floor(clock.elapsedTime * 2) % 2 === 0; });
   return (
@@ -297,6 +336,7 @@ export function Building({ kind, ...p }: P & { kind: BuildingKind }) {
     case "charger": return <Charger {...p} />;
     case "radar": return <Radar {...p} />;
     case "phone": return <Phone {...p} />;
+    case "planet": return <Planet {...p} />;
     case "crane": return <Crane {...p} />;
     case "pharmacy": return <Pharmacy {...p} />;
     case "target": return <Target {...p} />;

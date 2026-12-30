@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { links } from "../content/site";
 import { useSite } from "../store";
 import { contactMailto } from "./contactMailto";
+import { Scene3d } from "../site/Sections";
 
 export default function ContactSection() {
   const [name, setName] = useState("");
@@ -112,10 +113,10 @@ export default function ContactSection() {
             <span className="eyebrow">Email</span>
             <div><a href={"mailto:" + links.email}>{links.email}</a><button type="button" className="icon-btn" onClick={copyEmail} aria-label="Copy email address">{copied ? <Check size={18} /> : <Copy size={18} />}</button></div>
           </div>
+          <div className="contact-scene"><Scene3d id="contact" label="A lighthouse sending paper planes" start={0.4} /></div>
           <div className="social-links">
             <a href={links.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={16} /></a>
             <a href={links.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={16} /></a>
-            <a href={links.resume} download>Résumé <ArrowUpRight size={16} /></a>
           </div>
         </div>
         <form className="contact-form" onSubmit={onSubmit}>

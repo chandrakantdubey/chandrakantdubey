@@ -9,9 +9,11 @@ A portfolio built as a floating 3D island at night. Each project is a building t
 | **The Forge** | A system builder with client contracts, a live load test and 1 to 3 stars. Share the design as a link, export a PNG, or send it to me as a project brief. |
 | **Terminal** | A working shell. `help` is a good start. `sudo hire-me` is a better one. |
 
-Featured work: Project Reanimate, EVerest on QNX, Blast Radius, Loomix, RepoReady, Jan Aushadhi Counter, Skybreak, AI Concepts Atlas and cli-silly.
+Featured work: EVerest on QNX, Loomix, Mercury, Blast Radius and Skybreak, each with its own small 3D islet further down the page. Also on the island: Project Reanimate, RepoReady, Jan Aushadhi Counter, AI Concepts Atlas and cli-silly.
 
-[Live site](https://chandrakantdubey.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/chandra-kant-dubey/) · [Résumé](https://chandrakantdubey.vercel.app/Chandrakant_Dubey.pdf) · [Email](mailto:919chandrakant@gmail.com)
+Colors live in `src/theme.ts` (cyan, violet and hot pink on deep navy) and are mirrored as CSS variables in `src/styles.css`.
+
+[Live site](https://chandrakantdubey.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/chandra-kant-dubey/) · [Email](mailto:919chandrakant@gmail.com)
 
 ## Stack
 

@@ -10,7 +10,7 @@ assert.equal(run("projects").lines.length, projects.length + 1);
 for (const p of projects) {
   const r = run(`project ${p.id}`);
   assert.ok(r.lines[0].startsWith(p.name));
-  assert.ok(r.lines.join("\n").includes("https://github.com/chandrakantdubey/"));
+  assert.ok(p.repository ? r.lines.join("\n").includes(p.repository) : /private/.test(r.lines.join("\n")));
   assert.equal(r.action, undefined, "reading about a project must not open tabs");
 }
 assert.match(run("project nope").lines[0], /No such project/);
@@ -25,7 +25,7 @@ assert.match(run("play").lines[0], /Pick one/);
 assert.match(run("cat secrets.txt").lines[0], /Permission denied/);
 assert.match(run("cat nothing").lines[0], /No such file/);
 assert.match(run("xyzzy").lines[0], /command not found/);
-assert.equal(run("RESUME").action.url, "/Chandrakant_Dubey.pdf");
+assert.equal(run("RESUME").action, undefined, "the site no longer links a résumé");
 // Input is never executed or interpolated as HTML: lines are plain strings.
 assert.equal(run("echo <img src=x onerror=alert(1)>").lines[0], "<img src=x onerror=alert(1)>");
 assert.equal(complete("proj"), null, "projects and project are ambiguous");

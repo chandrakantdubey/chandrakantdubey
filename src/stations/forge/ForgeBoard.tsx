@@ -7,6 +7,7 @@ import { Label, LabelLayer } from "../../world/Label";
 import FitCamera from "../../world/FitCamera";
 import Bloom from "../../world/Bloom";
 import { glow } from "../../world/glow";
+import { THEME } from "../../theme";
 
 const S = 1.4; // tile spacing
 const wx = (x: number) => (x - (GRID.cols - 1) / 2) * S;
@@ -18,7 +19,7 @@ const USERS = "#6fb1ff";
 function utilColor(u: number | undefined): string {
   if (u === undefined || u === 0) return "#4a5290";
   if (u > 1) return "#ff5d73";
-  if (u > 0.75) return "#ffb454";
+  if (u > 0.75) return THEME.secondary;
   return "#7be07b";
 }
 
@@ -53,7 +54,7 @@ function Packets({ a, b, hot, load }: { a: THREE.Vector3; b: THREE.Vector3; hot:
       {Array.from({ length: n }, (_, i) => (
         <mesh key={i} ref={(el) => { refs.current[i] = el; }}>
           <boxGeometry args={[0.11, 0.11, 0.11]} />
-          <meshBasicMaterial color={glow(hot ? "#ff5d73" : "#ffd27a", 3)} toneMapped={false} />
+          <meshBasicMaterial color={glow(hot ? "#ff5d73" : "#b8f6ff", 3)} toneMapped={false} />
         </mesh>
       ))}
     </>
@@ -152,14 +153,14 @@ export default function ForgeBoard({ design, report, load, selected, armed, onCe
       <Canvas dpr={[1, bloom ? 1.5 : 2]} camera={{ position: CAMERA, fov: 40, near: 0.1, far: 80 }}>
         <LabelLayer value={layer}>
           <FitCamera base={CAMERA} wideAspect={1.15} />
-          <color attach="background" args={["#090a14"]} />
-          <fog attach="fog" args={["#090a14", 45, 110]} />
+          <color attach="background" args={[THEME.bg]} />
+          <fog attach="fog" args={[THEME.bg, 45, 110]} />
           <hemisphereLight args={["#8d98e8", "#1a1030", 1.2]} />
           <directionalLight position={[5, 10, 6]} intensity={1.4} color="#e4e8ff" />
           <mesh position={[0, -0.16, 0]}><boxGeometry args={[GRID.cols * S + 0.9, 0.24, GRID.rows * S + 0.9]} /><meshStandardMaterial color="#141830" flatShading /></mesh>
           <mesh position={[0, -0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <planeGeometry args={[GRID.cols * S + 0.9, GRID.rows * S + 0.9]} />
-            <meshBasicMaterial color={glow("#3ddccb", 0.1)} toneMapped={false} />
+            <meshBasicMaterial color={glow(THEME.primary, 0.1)} toneMapped={false} />
           </mesh>
           {cells.map((c) => {
             const isHover = hover && hover.x === c.x && hover.z === c.z;
@@ -180,7 +181,7 @@ export default function ForgeBoard({ design, report, load, selected, armed, onCe
             const hot = load > 0 && (report?.nodes[to]?.dropped ?? 0) > 0;
             return (
               <group key={`${from}>${to}`}>
-                <Line points={[pa, pb]} color={hot ? "#ff5d73" : "#3ddccb"} lineWidth={2} transparent opacity={0.75} />
+                <Line points={[pa, pb]} color={hot ? "#ff5d73" : THEME.primary} lineWidth={2} transparent opacity={0.75} />
                 <Packets a={pa} b={pb} hot={hot} load={load} />
               </group>
             );

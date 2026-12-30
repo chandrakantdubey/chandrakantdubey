@@ -15,14 +15,14 @@ function ProjectCard() {
   return (
     <aside className="project-pop" style={{ ["--tint" as string]: p.tint }} aria-label={`${p.name} details`}>
       <button type="button" className="icon-btn close" onClick={() => select(null)} aria-label="Close project details"><X size={16} /></button>
-      {p.image && !p.image.tall && <img src={p.image.src} alt="" loading="lazy" decoding="async" />}
+      {p.image && !p.image.tall && !p.image.logo && <img src={p.image.src} alt="" loading="lazy" decoding="async" />}
       <span className="eyebrow">{p.label}{p.status ? ` · ${p.status}` : ""}</span>
       <h3>{p.name}</h3>
       <p>{p.summary}</p>
       <ul className="facts">{p.facts.slice(0, 2).map((f) => <li key={f}>{f}</li>)}</ul>
       <div className="row">
         <a className="btn small primary" href={`#${p.id}`} onClick={() => select(null)}>Read more <ArrowDown size={14} /></a>
-        <a className="btn small" href={p.repository} target="_blank" rel="noopener noreferrer">Source <ArrowUpRight size={14} /></a>
+        {p.repository && <a className="btn small" href={p.repository} target="_blank" rel="noopener noreferrer">Source <ArrowUpRight size={14} /></a>}
       </div>
     </aside>
   );

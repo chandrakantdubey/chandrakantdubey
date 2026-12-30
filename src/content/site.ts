@@ -4,18 +4,17 @@ export const profile = {
   location: "Mumbai, India",
   headline: "I build software that keeps working after the demo.",
   pitch:
-    "Incident tooling, EV charging stacks, voice AI on Android and the occasional game. Usually with the tests, the evidence and a sarcastic README.",
+    "EV charging on a real-time OS, AI that runs entirely on a phone, voice companions and the occasional game. Usually with the tests, the evidence and a sarcastic README.",
 } as const;
 
 export const links = {
   email: "919chandrakant@gmail.com",
   github: "https://github.com/chandrakantdubey",
   linkedin: "https://www.linkedin.com/in/chandra-kant-dubey/",
-  resume: "/Chandrakant_Dubey.pdf",
 } as const;
 
 /** Shape of the building that represents a project on the island. */
-export type BuildingKind = "lab" | "charger" | "radar" | "phone" | "crane" | "pharmacy" | "target" | "library" | "terminal";
+export type BuildingKind = "lab" | "charger" | "radar" | "phone" | "planet" | "crane" | "pharmacy" | "target" | "library" | "terminal";
 
 export interface Project {
   id: string;
@@ -28,9 +27,10 @@ export interface Project {
   /** Short verified numbers or claims, each traceable to the project's README. */
   facts: readonly string[];
   stack: readonly string[];
-  repository: string;
+  /** Public source. Omitted for private repositories. */
+  repository?: string;
   links: readonly { label: string; url: string }[];
-  image?: { src: string; alt: string; tall?: boolean };
+  image?: { src: string; alt: string; tall?: boolean; logo?: boolean };
   flagship?: boolean;
   status?: string;
   tint: string;
@@ -38,25 +38,6 @@ export interface Project {
 }
 
 export const projects: readonly Project[] = [
-  {
-    id: "reanimate",
-    name: "Project Reanimate",
-    label: "AI incident response",
-    summary: "An AI that investigates production incidents and is not allowed to fix production.",
-    detail:
-      "A Prometheus alert becomes a durable incident. Reanimate gathers bounded evidence from metrics, logs, traces, deploys and diffs, and a schema-bound model returns hypotheses that must cite it. Only an evidence-backed config regression gets a patch, which is verified in a credential-free sandbox, approved by a human against its exact identity and opened as a draft PR.",
-    facts: ["Alert to diagnosis in about 30 s", "Both blind test faults diagnosed correctly on every hosted run", "Alert cleared 64 s after a human merged the fix"],
-    stack: ["TypeScript", "Prometheus", "Loki", "Tempo", "OpenTelemetry", "LLMs", "AWS"],
-    repository: "https://github.com/chandrakantdubey/project-reanimate",
-    links: [
-      { label: "Demo video", url: "https://youtu.be/kapCVUyWxAY" },
-      { label: "Write-up", url: "https://dev.to/chandrakantdubey/i-built-an-ai-that-isnt-allowed-to-fix-production-kiro-built-it-with-me-jc7" },
-    ],
-    image: { src: "/work/reanimate.webp", alt: "Reanimate incident room showing a resolved CheckoutHigh5xx incident, the cited diagnosis and the activity log" },
-    flagship: true,
-    tint: "#7be07b",
-    building: "lab",
-  },
   {
     id: "everest-qnx",
     name: "EVerest on QNX",
@@ -72,10 +53,42 @@ export const projects: readonly Project[] = [
       { label: "Devpost", url: "https://devpost.com/software/everest-qnx-everest-ev-charging-stack-on-qnx-8-0" },
     ],
     image: { src: "/work/everest-qnx.webp", alt: "DepotReady dispatcher view: site power against the limit during a grid drop, and all six vans ready at departure" },
-    flagship: true,
     status: "Work in progress",
-    tint: "#6fb1ff",
+    flagship: true,
+    tint: "#5aa8ff",
     building: "charger",
+  },
+  {
+    id: "loomix",
+    name: "Loomix",
+    label: "Voice AI on Android",
+    summary: "A voice companion that rehearses interviews and hard conversations with you, then tells you how many times you said \"basically\".",
+    detail:
+      "Talks and listens in 11 Indian languages and English on Sarvam speech-to-text, chat and text-to-speech. Coaching measures pace and filler words from word timestamps. There is no server and no shared key, and anything that sends, opens or deletes waits for your tap.",
+    facts: ["11 Indian languages and English", "No backend: bring your own key", "Signed APK on GitHub Releases"],
+    stack: ["Kotlin", "Android", "Sarvam AI", "Speech"],
+    repository: "https://github.com/chandrakantdubey/loomix-android",
+    links: [{ label: "Download APK", url: "https://github.com/chandrakantdubey/loomix-android/releases/latest" }],
+    image: { src: "/work/loomix.webp", alt: "Loomix on Android: a glowing companion portrait speaking a reply in Marathi", tall: true },
+    flagship: true,
+    tint: "#38e8ff",
+    building: "phone",
+  },
+  {
+    id: "mercury",
+    name: "Mercury",
+    label: "On-device AI for Android",
+    summary: "A private AI assistant where the model, the voice and the image generator all run on your phone. Your chats are not anybody's training data.",
+    detail:
+      "Native llama.cpp and stable-diffusion.cpp engines behind a Jetpack Compose app, with a persistent KV cache, Arm dot-product kernels and offline voices. Vision models read photos, tools include web search, a sandboxed file system, memory, document search and any MCP server. API keys for optional cloud models are encrypted with the Android Keystore.",
+    facts: ["28 tokens/s for a 0.5B model on a mid-range phone", "Images drawn on the phone with SD-Turbo", "Never use every core: 6 threads read a prompt in 0.25 s, 8 took 39 s"],
+    stack: ["Kotlin", "C++", "llama.cpp", "stable-diffusion.cpp", "Jetpack Compose", "MCP"],
+    links: [],
+    image: { src: "/work/mercury.webp", alt: "Mercury logo: a silver planet with an M, circled by an orbit" , logo: true },
+    flagship: true,
+    status: "Private repo",
+    tint: "#b9c6ff",
+    building: "planet",
   },
   {
     id: "blast-radius",
@@ -93,24 +106,40 @@ export const projects: readonly Project[] = [
     ],
     image: { src: "/work/blast-radius.webp", alt: "Blast Radius tracing a glob advisory through three services with one dependency path highlighted" },
     flagship: true,
-    tint: "#ff5d73",
+    tint: "#ff5fa2",
     building: "radar",
   },
   {
-    id: "loomix",
-    name: "Loomix",
-    label: "Voice AI on Android",
-    summary: "A voice companion that rehearses interviews and hard conversations with you, then tells you how many times you said \"basically\".",
-    detail:
-      "Talks and listens in 11 Indian languages and English on Sarvam speech-to-text, chat and text-to-speech. Coaching measures pace and filler words from word timestamps. There is no server and no shared key, and anything that sends, opens or deletes waits for your tap.",
-    facts: ["11 Indian languages and English", "No backend: bring your own key", "Signed APK on GitHub Releases"],
-    stack: ["Kotlin", "Android", "Sarvam AI", "Speech"],
-    repository: "https://github.com/chandrakantdubey/loomix-android",
-    links: [{ label: "Download APK", url: "https://github.com/chandrakantdubey/loomix-android/releases/latest" }],
-    image: { src: "/work/loomix.webp", alt: "Loomix on Android: a glowing companion portrait speaking a reply in Marathi", tall: true },
+    id: "skybreak",
+    name: "Skybreak",
+    label: "Esports booth game",
+    summary: "A 90-second aim lab for an event booth that survives power cuts, because booth laptops love power cuts.",
+    detail: "Flick, track and react, then get a rank. The server recomputes every score and rejects impossible ones. The append-only log is tested by killing the writer mid-write, and a bot soak-tests hundreds of runs at 20x speed.",
+    facts: ["Every sound synthesized, no assets", "Score log tested with SIGKILL"],
+    stack: ["TypeScript", "Phaser 3", "Fastify", "WebAudio"],
+    repository: "https://github.com/chandrakantdubey/skybreak",
+    links: [],
     flagship: true,
-    tint: "#3ddccb",
-    building: "phone",
+    tint: "#8b7bff",
+    building: "target",
+  },
+  {
+    id: "reanimate",
+    name: "Project Reanimate",
+    label: "AI incident response",
+    summary: "An AI that investigates production incidents and is not allowed to fix production.",
+    detail:
+      "A Prometheus alert becomes a durable incident. Reanimate gathers bounded evidence from metrics, logs, traces, deploys and diffs, and a schema-bound model returns hypotheses that must cite it. Only an evidence-backed config regression gets a patch, which is verified in a credential-free sandbox, approved by a human against its exact identity and opened as a draft PR.",
+    facts: ["Alert to diagnosis in about 30 s", "Both blind test faults diagnosed correctly on every hosted run", "Alert cleared 64 s after a human merged the fix"],
+    stack: ["TypeScript", "Prometheus", "Loki", "Tempo", "OpenTelemetry", "LLMs", "AWS"],
+    repository: "https://github.com/chandrakantdubey/project-reanimate",
+    links: [
+      { label: "Demo video", url: "https://youtu.be/kapCVUyWxAY" },
+      { label: "Write-up", url: "https://dev.to/chandrakantdubey/i-built-an-ai-that-isnt-allowed-to-fix-production-kiro-built-it-with-me-jc7" },
+    ],
+    image: { src: "/work/reanimate.webp", alt: "Reanimate incident room showing a resolved CheckoutHigh5xx incident, the cited diagnosis and the activity log" },
+    tint: "#59f0a7",
+    building: "lab",
   },
   {
     id: "repoready",
@@ -123,7 +152,7 @@ export const projects: readonly Project[] = [
     repository: "https://github.com/chandrakantdubey/repoready",
     links: [{ label: "Docs and demo", url: "https://chandrakantdubey.github.io/repoready/" }],
     image: { src: "/work/repoready.webp", alt: "RepoReady landing page with a scan finding a missing Compose env file and runtime mismatches" },
-    tint: "#ffb454",
+    tint: "#ffcf5c",
     building: "crane",
   },
   {
@@ -139,19 +168,6 @@ export const projects: readonly Project[] = [
     image: { src: "/work/jan-aushadhi.webp", alt: "Jan Aushadhi counter form asking for the salt, strength, pack and price on a medicine strip" },
     tint: "#4fd18b",
     building: "pharmacy",
-  },
-  {
-    id: "skybreak",
-    name: "Skybreak",
-    label: "Esports booth game",
-    summary: "A 90-second aim lab for an event booth that survives power cuts, because booth laptops love power cuts.",
-    detail: "Flick, track and react, then get a rank. The server recomputes every score and rejects impossible ones. The append-only log is tested by killing the writer mid-write, and a bot soak-tests hundreds of runs at 20x speed.",
-    facts: ["Every sound synthesized, no assets", "Score log tested with SIGKILL"],
-    stack: ["TypeScript", "Phaser 3", "Fastify", "WebAudio"],
-    repository: "https://github.com/chandrakantdubey/skybreak",
-    links: [],
-    tint: "#c792ff",
-    building: "target",
   },
   {
     id: "atlas",

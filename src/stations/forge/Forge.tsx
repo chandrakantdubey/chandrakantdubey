@@ -161,7 +161,7 @@ export default function Forge({ onClose }: { onClose: () => void }) {
         {/* Load test */}
         <div className="forge-run panel">
           <div className="rps"><span>{rps.toLocaleString()}</span><small>requests / s</small></div>
-          <div className="served-bar" aria-hidden="true"><i style={{ width: `${served * 100}%`, background: served > 0.97 ? "var(--ok)" : served > 0.8 ? "var(--amber)" : "var(--danger)" }} /></div>
+          <div className="served-bar" aria-hidden="true"><i style={{ width: `${served * 100}%`, background: served > 0.97 ? "var(--ok)" : served > 0.8 ? "var(--accent)" : "var(--danger)" }} /></div>
           <button type="button" className="btn primary" onClick={runTest} disabled={phase === "testing"}>
             <Gauge size={16} /> {phase === "testing" ? "Testing…" : phase === "done" ? "Run again" : "Run load test"}
           </button>

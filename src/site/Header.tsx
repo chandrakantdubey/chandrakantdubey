@@ -27,7 +27,7 @@ export default function Header() {
       <nav aria-label="Primary">
         {NAV.map((n) => <a key={n.href} href={n.href}>{n.label}</a>)}
       </nav>
-      <a className="btn small header-cta" href={links.resume} download>Résumé <ArrowUpRight size={14} /></a>
+      <a className="btn small header-cta" href={links.github} target="_blank" rel="noopener noreferrer">GitHub <ArrowUpRight size={14} /></a>
     </header>
   );
 }

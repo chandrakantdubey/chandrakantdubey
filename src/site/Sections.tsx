@@ -1,9 +1,28 @@
-import type { ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { ArrowUpRight, CodeXml, Play } from "lucide-react";
 import { experience, links, profile, projects, skills, smallBuilds, stations, type Project } from "../content/site";
 import { publicTeamWork } from "../content/teamWork";
 import { useSite } from "../store";
 import { STATION_ICONS } from "./icons";
+import { hasWebGL } from "../world/support";
+import type { DioramaId } from "../world/Dioramas";
+
+const Diorama = lazy(() => import("../world/Diorama"));
+const DIORAMA_IDS = new Set<string>(["everest-qnx", "loomix", "mercury", "blast-radius", "skybreak"]);
+
+/** True when 3D scenes should render: WebGL works and the visitor has not chosen lite mode. */
+function use3d(): boolean {
+  const lite = useSite((s) => s.lite);
+  const [webgl, setWebgl] = useState(false);
+  useEffect(() => { setWebgl(hasWebGL()); }, []);
+  return webgl && !lite;
+}
+
+export function Scene3d({ id, label, start, fallback }: { id: DioramaId; label: string; start?: number; fallback?: ReactNode }) {
+  const on = use3d();
+  if (!on) return <>{fallback ?? null}</>;
+  return <Suspense fallback={<div className="diorama" aria-hidden="true" />}><Diorama id={id} label={label} start={start} /></Suspense>;
+}
 
 function SectionHead({ n, kicker, title, children, id }: { n: string; kicker: string; title: string; children?: ReactNode; id: string }) {
   return (
@@ -18,7 +37,9 @@ function SectionHead({ n, kicker, title, children, id }: { n: string; kicker: st
 function ProjectLinks({ p }: { p: Project }) {
   return (
     <div className="row project-links">
-      <a className="btn small" href={p.repository} target="_blank" rel="noopener noreferrer"><CodeXml size={14} aria-hidden="true" /> Source</a>
+      {p.repository
+        ? <a className="btn small" href={p.repository} target="_blank" rel="noopener noreferrer"><CodeXml size={14} aria-hidden="true" /> Source</a>
+        : <span className="chip private" title="The repository is private for now">Private repo</span>}
       {p.links.map((l) => (
         <a key={l.url} className="btn small ghost" href={l.url} target="_blank" rel="noopener noreferrer">
           {/video/i.test(l.label) && <Play size={13} aria-hidden="true" />}{l.label} <ArrowUpRight size={13} aria-hidden="true" />
@@ -29,6 +50,7 @@ function ProjectLinks({ p }: { p: Project }) {
 }
 
 function Shot({ p }: { p: Project }) {
+  if (p.image?.logo) return <div className="shot shot-logo"><img src={p.image.src} alt={p.image.alt} loading="lazy" decoding="async" /></div>;
   if (!p.image) return <div className="shot shot-empty" aria-hidden="true"><span>{p.name}</span></div>;
   if (p.image.tall) {
     return (
@@ -45,6 +67,18 @@ function Shot({ p }: { p: Project }) {
   );
 }
 
+/** The real screenshot, pinned as a small card on top of the 3D scene. */
+function Inset({ p }: { p: Project }) {
+  const on = use3d();
+  if (!on || !p.image) return null;
+  return (
+    <a className={"inset" + (p.image.tall ? " tall" : "")} href={p.image.src} target="_blank" rel="noopener noreferrer" title="Open the full screenshot">
+      <img src={p.image.src} alt={p.image.alt} loading="lazy" decoding="async" />
+      <span>Screenshot</span>
+    </a>
+  );
+}
+
 export function Work() {
   const featured = projects.filter((p) => p.flagship);
   const rest = projects.filter((p) => !p.flagship);
@@ -58,7 +92,12 @@ export function Work() {
         <div className="featured">
           {featured.map((p, i) => (
             <article key={p.id} id={p.id} className={"feature" + (i % 2 ? " flip" : "")} style={{ ["--tint" as string]: p.tint }} data-reveal>
-              <Shot p={p} />
+              <div className="feature-visual">
+                {DIORAMA_IDS.has(p.id)
+                  ? <Scene3d id={p.id as DioramaId} label={`3D scene for ${p.name}`} start={0.6 + i * 1.3} fallback={<Shot p={p} />} />
+                  : <Shot p={p} />}
+                {DIORAMA_IDS.has(p.id) && p.image && !p.image.logo && <Inset p={p} />}
+              </div>
               <div className="feature-copy">
                 <span className="eyebrow">{p.label}{p.status ? ` · ${p.status}` : ""}</span>
                 <h3>{p.name}</h3>
@@ -106,9 +145,12 @@ export function Lab() {
   return (
     <section id="lab" className="section lab" aria-labelledby="lab-title">
       <div className="wrap">
-        <SectionHead n="02" kicker="Play" title="Don't take my word for it. Break something." id="lab-title">
-          Four things on the island you can actually use. Everything runs in your browser.
-        </SectionHead>
+        <div className="head-with-scene">
+          <SectionHead n="02" kicker="Play" title="Don't take my word for it. Break something." id="lab-title">
+            Four things on the island you can actually use. Everything runs in your browser.
+          </SectionHead>
+          <div className="head-scene" data-reveal><Scene3d id="play" label="The four stations on a small floating island" start={2.2} /></div>
+        </div>
         <ul className="lab-grid">
           {stations.map((s) => {
             const Icon = STATION_ICONS[s.id];

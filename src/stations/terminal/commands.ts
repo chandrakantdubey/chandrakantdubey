@@ -13,7 +13,7 @@ export interface CommandResult {
 }
 
 export const COMMANDS = [
-  "help", "whoami", "about", "projects", "project", "experience", "skills", "contact", "resume",
+  "help", "whoami", "about", "projects", "project", "experience", "skills", "contact",
   "github", "linkedin", "play", "ls", "cat", "pwd", "date", "uptime", "neofetch", "coffee", "sudo", "clear", "exit",
 ] as const;
 
@@ -46,7 +46,6 @@ export function run(input: string, now: Date = new Date()): CommandResult {
           "  skills        what I know, grouped",
           "  play          open a station: game, chaos or forge",
           "  contact       jump to the contact form",
-          "  resume        download the PDF",
           "  github | linkedin",
           "  ls | cat <file> | neofetch | coffee | clear | exit",
           "There may be one or two commands not listed here.",
@@ -72,7 +71,7 @@ export function run(input: string, now: Date = new Date()): CommandResult {
           p.summary,
           p.detail,
           `Stack: ${p.stack.join(", ")}`,
-          `Source: ${p.repository}`,
+          p.repository ? `Source: ${p.repository}` : "Source: private for now. Ask nicely.",
         ],
       };
     }
@@ -83,7 +82,8 @@ export function run(input: string, now: Date = new Date()): CommandResult {
     case "contact":
       return { lines: ["Opening the contact form. Please be kind to the inbox."], action: { type: "contact" } };
     case "resume":
-      return { lines: ["Downloading the résumé. It is one page. I am very proud of that."], action: { type: "open", url: links.resume } };
+    case "cv":
+      return { lines: ["No PDF here. The whole site is the résumé, and this one has games."] };
     case "github":
       return { lines: [links.github], action: { type: "open", url: links.github } };
     case "linkedin":

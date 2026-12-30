@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { ARENA, CORE_MAX, CORE_RADIUS, ENEMIES, PICKUPS, STEP, type EnemyType, type Game, type GameEvent, type Input } from "./engine";
 import Bloom from "../../world/Bloom";
 import { glow } from "../../world/glow";
+import { THEME } from "../../theme";
 
 export interface Controls {
   keys: Set<string>;
@@ -71,8 +72,8 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
     max: new Float32Array(MAX_PARTS), col: Array.from({ length: MAX_PARTS }, () => new THREE.Color()), cursor: 0,
   }), []);
   const pops = useMemo(() => ({ life: new Float32Array(16), x: new Float32Array(16), z: new Float32Array(16), cursor: 0 }), []);
-  const healthy = useMemo(() => new THREE.Color("#3ddccb"), []);
-  const warn = useMemo(() => new THREE.Color("#ffb454"), []);
+  const healthy = useMemo(() => new THREE.Color(THEME.primary), []);
+  const warn = useMemo(() => new THREE.Color(THEME.secondary), []);
   const danger = useMemo(() => new THREE.Color("#ff5d73"), []);
   const grid = useMemo(() => {
     const g = new THREE.PolarGridHelper(ARENA, 16, 6, 64, "#2a3156", "#1c2140");
@@ -299,11 +300,11 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
 
   return (
     <>
-      <color attach="background" args={["#07080e"]} />
-      <fog attach="fog" args={["#07080e", 30, 60]} />
+      <color attach="background" args={[THEME.bg]} />
+      <fog attach="fog" args={[THEME.bg, 30, 60]} />
       <ambientLight intensity={0.9} color="#8f98d8" />
       <directionalLight position={[6, 14, 8]} intensity={1.4} color="#dbe2ff" />
-      <pointLight position={[0, 3, 0]} intensity={14} distance={12} color="#3ddccb" />
+      <pointLight position={[0, 3, 0]} intensity={14} distance={12} color={THEME.primary} />
 
       {/* Arena */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]}>
@@ -313,7 +314,7 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
       <primitive object={grid} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
         <ringGeometry args={[ARENA - 0.08, ARENA + 0.08, 128]} />
-        <meshBasicMaterial color={glow("#ffb454", 1.25)} toneMapped={false} />
+        <meshBasicMaterial color={glow(THEME.secondary, 1.25)} toneMapped={false} />
       </mesh>
       <mesh position={[0, -0.6, 0]}>
         <cylinderGeometry args={[ARENA, ARENA - 0.6, 1.2, 64, 1, true]} />
@@ -324,7 +325,7 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
       <group ref={core}>
         <mesh position={[0, 1.1, 0]}>
           <boxGeometry args={[CORE_RADIUS * 1.2, 2.2, CORE_RADIUS * 1.2]} />
-          <meshStandardMaterial ref={coreMat} color="#1a1f36" emissive="#3ddccb" emissiveIntensity={1.4} flatShading toneMapped={false} />
+          <meshStandardMaterial ref={coreMat} color="#1a1f36" emissive={THEME.primary} emissiveIntensity={1.4} flatShading toneMapped={false} />
         </mesh>
         {[0.45, 0.9, 1.35, 1.8].map((y) => (
           <mesh key={y} position={[0, y, CORE_RADIUS * 0.61]}>
@@ -333,23 +334,23 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
           </mesh>
         ))}
         <group ref={coreRings} position={[0, 1.2, 0]}>
-          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[CORE_RADIUS + 0.4, 0.04, 6, 64]} /><meshBasicMaterial color={glow("#3ddccb", 1.6)} toneMapped={false} /></mesh>
-          <mesh rotation={[Math.PI / 2.6, 0.4, 0]}><torusGeometry args={[CORE_RADIUS + 0.7, 0.03, 6, 64]} /><meshBasicMaterial color={glow("#ffb454", 1.4)} toneMapped={false} /></mesh>
+          <mesh rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[CORE_RADIUS + 0.4, 0.04, 6, 64]} /><meshBasicMaterial color={glow(THEME.primary, 1.6)} toneMapped={false} /></mesh>
+          <mesh rotation={[Math.PI / 2.6, 0.4, 0]}><torusGeometry args={[CORE_RADIUS + 0.7, 0.03, 6, 64]} /><meshBasicMaterial color={glow(THEME.secondary, 1.4)} toneMapped={false} /></mesh>
         </group>
       </group>
 
       {/* Player drone */}
       <group ref={player}>
-        <mesh rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.32, 0.95, 4]} /><meshStandardMaterial color="#e8ecff" emissive="#ffb454" emissiveIntensity={0.6} flatShading /></mesh>
+        <mesh rotation={[0, 0, -Math.PI / 2]}><coneGeometry args={[0.32, 0.95, 4]} /><meshStandardMaterial color="#e8ecff" emissive={THEME.secondary} emissiveIntensity={0.6} flatShading /></mesh>
         <mesh position={[-0.15, 0, 0]}><boxGeometry args={[0.35, 0.08, 1.1]} /><meshStandardMaterial color="#b9c1e6" flatShading /></mesh>
-        <mesh position={[0.15, 0.12, 0]}><sphereGeometry args={[0.13, 10, 8]} /><meshBasicMaterial color={glow("#3ddccb", 3)} toneMapped={false} /></mesh>
-        <mesh ref={thruster} position={[-0.55, 0, 0]}><sphereGeometry args={[0.14, 8, 6]} /><meshBasicMaterial color={glow("#ffb454", 4)} toneMapped={false} /></mesh>
-        <pointLight color="#ffb454" intensity={6} distance={4} />
+        <mesh position={[0.15, 0.12, 0]}><sphereGeometry args={[0.13, 10, 8]} /><meshBasicMaterial color={glow(THEME.primary, 3)} toneMapped={false} /></mesh>
+        <mesh ref={thruster} position={[-0.55, 0, 0]}><sphereGeometry args={[0.14, 8, 6]} /><meshBasicMaterial color={glow(THEME.secondary, 4)} toneMapped={false} /></mesh>
+        <pointLight color={THEME.secondary} intensity={6} distance={4} />
       </group>
       {[0, 1].map((i) => (
         <mesh key={i} ref={(el) => { orbs.current[i] = el; }} visible={false}>
           <icosahedronGeometry args={[0.28, 0]} />
-          <meshBasicMaterial color={glow("#3ddccb", 3)} toneMapped={false} />
+          <meshBasicMaterial color={glow(THEME.primary, 3)} toneMapped={false} />
         </mesh>
       ))}
 
@@ -362,7 +363,7 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
 
       <instancedMesh ref={bullets} args={[undefined, undefined, MAX_BULLETS]} frustumCulled={false}>
         <boxGeometry args={[1, 1, 1]} />
-        <meshBasicMaterial color={glow("#ffd27a", 2.2)} toneMapped={false} />
+        <meshBasicMaterial color={glow("#b8f6ff", 2.2)} toneMapped={false} />
       </instancedMesh>
 
       {Array.from({ length: MAX_PICKUPS }, (_, i) => (
@@ -379,7 +380,7 @@ export default function Arena({ gameRef, controls, running, popups, onEvents, bl
 
       <mesh ref={wave} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.3, 0]} visible={false}>
         <ringGeometry args={[0.92, 1, 96]} />
-        <meshBasicMaterial color={glow("#ffb454", 3)} transparent toneMapped={false} depthWrite={false} />
+        <meshBasicMaterial color={glow(THEME.secondary, 3)} transparent toneMapped={false} depthWrite={false} />
       </mesh>
 
       {bloom && <Bloom strength={0.55} radius={0.35} threshold={1.0} />}

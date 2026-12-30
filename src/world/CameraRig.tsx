@@ -22,7 +22,7 @@ export default function CameraRig({ reduceMotion }: { reduceMotion: boolean }) {
   // On wide screens, shift the island right so the headline has room.
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    if (size.width > 900) cam.setViewOffset(size.width, size.height, -size.width * 0.21, size.height * 0.04, size.width, size.height);
+    if (size.width > 900) cam.setViewOffset(size.width, size.height, -size.width * 0.24, size.height * 0.04, size.width, size.height);
     else cam.clearViewOffset();
     cam.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
