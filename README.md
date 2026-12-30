@@ -1,58 +1,59 @@
-# Chandrakant Dubey, portfolio
+<div align="center">
+  <a href="https://chandrakantdubey.vercel.app/">
+    <img src="./assets/readme-cover.svg" alt="Chandrakant Dubey — full-stack engineer. Build it. Break it. Fix it. Ship it." width="100%" />
+  </a>
 
-A portfolio built as a floating 3D island at night. Each project is a building that says what it does, from a Frankenstein lab for Project Reanimate to an EV charging canopy for EVerest on QNX. Four stations on the island hold things you can use:
+  <p><strong>Full-stack engineering · Backend systems · Cloud · Applied AI</strong></p>
+  <p>
+    <a href="https://chandrakantdubey.vercel.app/">The interactive portfolio</a> &nbsp;·&nbsp;
+    <a href="https://www.linkedin.com/in/chandra-kant-dubey/">LinkedIn</a> &nbsp;·&nbsp;
+    <a href="https://github.com/chandrakantdubey">GitHub</a> &nbsp;·&nbsp;
+    <a href="mailto:919chandrakant@gmail.com">Email</a>
+  </p>
+</div>
 
-| Station | What it is |
+I build products end to end: the interfaces people see, the APIs they blame, and the infrastructure quietly keeping everything alive. Based in **Mumbai, India**; currently a **Full Stack Engineer at Adeptken**.
+
+My comfort zone is **React / TypeScript, Python / FastAPI, Node.js, databases, cloud delivery, and the awkward space between “it works” and “it works in production.”** Lately I’m also building with LLMs and ML-backed systems—where latency and cost still have the final say.
+
+## Code that escaped localhost
+
+| What I built | Why it exists | Under the hood |
+| :--- | :--- | :--- |
+| **[EVerest on QNX](https://github.com/chandrakantdubey/everest-qnx)** · *In progress* | Ported the Linux Foundation's EV charging stack to QNX 8.0, then taught it when the vans actually leave. [Demo](https://youtu.be/S7zTNn9mS7A). | C++17 · QNX 8.0 · EVerest · CMake |
+| **[Loomix](https://github.com/chandrakantdubey/loomix-android)** | A voice companion that rehearses interviews with you, then counts how many times you said "basically". 11 Indian languages. [Get the APK](https://github.com/chandrakantdubey/loomix-android/releases/latest). | Kotlin · Android · Sarvam AI |
+| **Mercury** · *Private* | An AI assistant where the model, the voice and the image generator all run on the phone. Your chats are not anybody's training data. | Kotlin · C++ · llama.cpp · stable-diffusion.cpp |
+| **[Blast Radius](https://github.com/chandrakantdubey/blast-radius)** | A new advisory drops: which services are exposed, through which chain, and which single upgrade fixes the most. | Python · FastAPI · Cypher · React |
+| **[Skybreak](https://github.com/chandrakantdubey/skybreak)** | A 90-second aim lab for an event booth that survives power cuts, because booth laptops love power cuts. | TypeScript · Phaser 3 · Fastify |
+| **[Project Reanimate](https://github.com/chandrakantdubey/project-reanimate)** | An AI that investigates production incidents and is not allowed to fix production. [Demo](https://youtu.be/kapCVUyWxAY). | TypeScript · OpenTelemetry · LLMs · AWS |
+
+Other rabbit holes include [RepoReady](https://github.com/chandrakantdubey/repoready), [Jan Aushadhi Counter](https://github.com/chandrakantdubey/jan-aushadhi-counter), [AI Concepts Atlas](https://github.com/chandrakantdubey/ai-concepts-atlas) and [cli-silly](https://github.com/chandrakantdubey/cli). The rest are in [the repositories tab](https://github.com/chandrakantdubey?tab=repositories), where side projects occasionally outnumber sensible decisions.
+
+## Yes, I have shipped things with other humans
+
+| Where | When | What I worked on |
+| :--- | :--- | :--- |
+| **Adeptken** · Full Stack Engineer | Jan 2026 – present | Enterprise workflows, backend services, and cloud infrastructure. |
+| **Nutriiya** · Full Stack Engineer (contract) | Sep 2025 – Jan 2026 | Product interfaces, caching, and backend features for nutrition software. |
+| **Kintree** · Full Stack Developer | Nov 2024 – Jan 2026 | Collaborative family-graph interfaces, real-time features, and APIs. |
+| **Uvation** · Software Engineer (Frontend) | Aug 2023 – Oct 2024 | Commerce experiences and customer-facing frontend systems. |
+
+Some of that team work is public: [Uvation Marketplace](https://marketplace.uvation.com), [Uvation Rewards](https://rewards.uvation.com), [Kintree](https://kintree.com), [Bombay Dyeing Retail](https://retail.bombaydyeing.com/), [Brush of Hope](https://brushofhope.life), and [Nutriiya](https://nutriiya.com). These are **team contributions**, not personal open-source repositories.
+
+Other projects live inside bank intranets: **i-Compass** (performance reviews), **VAMS** (vendor timesheets), and internal **learning & development** and **CSR** portals. No public demos; security teams tend to appreciate that.
+
+## My usual suspects
+
+| | Things I reach for |
 | :--- | :--- |
-| **On Call** | A twin-stick arcade game. Fly a drone around a server core and fix bugs, DDoS packets, retry storms and memory leaks before they reach production. A Friday deploy boss turns up every fifth wave. |
-| **Chaos Lab** | An incident puzzle on the architecture of Blackout Protocol. Break services, change protections on each connection, and fix each incident in as few changes as possible. |
-| **The Forge** | A system builder with client contracts, a live load test and 1 to 3 stars. Share the design as a link, export a PNG, or send it to me as a project brief. |
-| **Terminal** | A working shell. `help` is a good start. `sudo hire-me` is a better one. |
+| **Web** | React, TypeScript, Next.js, React Native, Tailwind CSS |
+| **Services** | Python, FastAPI, Node.js, Express, REST APIs, SQLAlchemy |
+| **Data** | PostgreSQL, Oracle, Redis, SQLite, MongoDB |
+| **Infrastructure** | AWS, Docker, Kubernetes, Terraform, GitHub Actions, Linux |
+| **Systems & AI** | Distributed systems, caching, observability, LLM applications, ML pipelines |
 
-Featured work: EVerest on QNX, Loomix, Mercury, Blast Radius and Skybreak, each with its own small 3D islet further down the page. Also on the island: Project Reanimate, RepoReady, Jan Aushadhi Counter, AI Concepts Atlas and cli-silly.
+## Have a problem worth overengineering?
 
-Colors live in `src/theme.ts` (cyan, violet and hot pink on deep navy) and are mirrored as CSS variables in `src/styles.css`.
+I prefer the boring kind of reliability and the interesting kind of product. If you are building something ambitious, [say hello](mailto:919chandrakant@gmail.com) or [explore the portfolio](https://chandrakantdubey.vercel.app/)—which includes playable games because apparently I cannot leave well enough alone.
 
-[Live site](https://chandrakantdubey.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/chandra-kant-dubey/) · [Email](mailto:919chandrakant@gmail.com)
-
-## Stack
-
-React 19, TypeScript, Vite, Tailwind CSS 4, three.js through `@react-three/fiber` and `drei` (bloom uses the passes that ship with three.js), Zustand. Every game sound is synthesized with WebAudio. The contact form posts to a Vercel Function that sends mail through Resend (see [`api/README.md`](./api/README.md)).
-
-## Run it
-
-```bash
-npm install
-npm run dev        # http://localhost:3000
-npm test           # engine, balance, scoring and contact API tests
-npm run lint
-npm run build      # typecheck, build, bundle-budget check
-```
-
-The contact API needs `RESEND_API_KEY` on Vercel. Without it the form falls back to opening your email app.
-
-## How it is organised
-
-```
-src/
-  content/       copy and project data (one place to edit text)
-  world/         the 3D island: scene, camera rig, WebGL detection
-  site/          header, hero and page sections
-  stations/
-    game/        On Call engine (pure, tested), 3D arena, HUD, synthesized sound
-    chaos/       failure-propagation engine (pure, tested), 3D board, panel
-    forge/       load-test model (pure, tested), 3D board, share and export
-    terminal/    command engine (pure, tested), UI
-  contact/       contact form and mailto fallback
-api/contact.ts   serverless contact endpoint
-scripts/         tests and the bundle-budget check
-```
-
-Each station's rules live in a framework-free `engine.ts` or `model.ts`, so they run in Node tests without a browser. `scripts/test-game.mjs` plays On Call with scripted bots to keep the difficulty honest: doing nothing loses fast, standing still dies at the first boss, and a skilled bot reaches wave 15. The Forge and Chaos Lab tests check that every contract and incident is solvable, and that brute force does not earn three stars.
-
-## Performance and accessibility
-
-- First load is about 75 KiB of gzipped JavaScript. three.js and each station are lazy chunks, enforced by `npm run test:budget`.
-- The 3D scene pauses when it is off screen or a station is open.
-- Every station opens from a regular button, so the whole site works without using the 3D scene. Lite mode, no WebGL and reduced-motion settings are all handled.
-- Station overlays trap focus, close on Escape and return focus to where they were opened.
+<p align="center"><em>Built with curiosity, maintained with tests, occasionally repaired with coffee.</em></p>
