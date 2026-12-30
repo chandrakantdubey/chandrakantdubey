@@ -1,54 +1,80 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Line, OrbitControls } from "@react-three/drei";
+import * as THREE from "three";
+import { edgeKey, type Architecture, type Edge, type Fault, type Mitigation, type Outcome, type Service, type Setup, type Status } from "./engine";
 import { Label, LabelLayer } from "../../world/Label";
 import FitCamera from "../../world/FitCamera";
-import * as THREE from "three";
-import { edgeKey, type Architecture, type Outcome, type Setup, type Status } from "./engine";
+import Bloom from "../../world/Bloom";
+import { glow } from "../../world/glow";
 
-const CHAOS_CAMERA: [number, number, number] = [0, 13, 13.5];
+const CAMERA: [number, number, number] = [0, 14.5, 14.5];
 const COLORS: Record<Status, string> = { healthy: "#3ddccb", degraded: "#ffb454", down: "#ff5d73" };
+const MIT_SHORT: Record<Mitigation, string> = { none: "Unprotected", breaker: "Breaker", retry: "Retry x3", fallback: "Stale cache" };
 
-function ServiceBox({ id, name, pos, status, fault, selected, onSelect }: {
-  id: string; name: string; pos: [number, number, number]; status: Status; fault?: string; selected: boolean; onSelect: (id: string) => void;
+interface Props {
+  arch: Architecture;
+  setup: Setup;
+  outcome: Outcome;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  onCycle: (edge: Edge) => void;
+  onFault: (id: string, fault: Fault | undefined) => void;
+  onScale: (id: string) => void;
+  bloom: boolean;
+}
+
+function Rack({ svc, status, fault, scaled, selected, onSelect, onFault, onScale }: {
+  svc: Service; status: Status; fault?: Fault; scaled: boolean; selected: boolean;
+  onSelect: (id: string) => void; onFault: Props["onFault"]; onScale: Props["onScale"];
 }) {
-  const mesh = useRef<THREE.Mesh>(null);
+  const body = useRef<THREE.Group>(null);
+  const lights = useRef<THREE.MeshBasicMaterial>(null);
   const color = COLORS[status];
   useFrame(({ clock }) => {
-    const m = mesh.current;
-    if (!m) return;
-    const mat = m.material as THREE.MeshStandardMaterial;
     const t = clock.elapsedTime;
-    if (status === "down") {
-      mat.emissiveIntensity = 0.2 + (Math.sin(t * 22) > 0.6 ? 1.2 : 0);
-      m.rotation.z = Math.sin(t * 30) * 0.02;
-    } else if (status === "degraded") {
-      mat.emissiveIntensity = 0.6 + Math.sin(t * 5) * 0.35;
-      m.rotation.z = 0;
-    } else {
-      mat.emissiveIntensity = 0.55;
-      m.rotation.z = 0;
+    if (body.current) body.current.rotation.z = status === "down" ? Math.sin(t * 40) * 0.015 : 0;
+    if (lights.current) {
+      const k = status === "down" ? (Math.sin(t * 20) > 0.3 ? 2.2 : 0.3) : status === "degraded" ? 1.3 + Math.sin(t * 5) * 0.5 : 1.5;
+      lights.current.color.copy(glow(color, k));
     }
   });
+  const units = scaled ? [-0.62, 0, 0.62] : [0];
   return (
-    <group
-      position={pos}
-      onClick={(e) => { e.stopPropagation(); if (e.delta < 6) onSelect(id); }}
-      onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }}
-      onPointerOut={() => { document.body.style.cursor = ""; }}
-    >
-      <mesh ref={mesh} position={[0, 0.55, 0]}>
-        <boxGeometry args={[1.5, 1.1, 1.1]} />
-        <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.55} flatShading toneMapped={false} />
-      </mesh>
+    <group position={svc.pos}>
+      <group ref={body}
+        onClick={(e) => { e.stopPropagation(); if (e.delta < 6) onSelect(svc.id); }}
+        onPointerOver={(e) => { e.stopPropagation(); document.body.style.cursor = "pointer"; }}
+        onPointerOut={() => { document.body.style.cursor = ""; }}>
+        {units.map((x, i) => (
+          <group key={i} position={[x, 0, i === 0 ? 0 : -0.15]} scale={scaled && i ? 0.8 : 1}>
+            <mesh position={[0, 0.7, 0]}><boxGeometry args={[0.9, 1.4, 0.9]} /><meshStandardMaterial color={status === "down" ? "#2a1620" : "#1d2240"} flatShading /></mesh>
+            {[0.3, 0.6, 0.9, 1.2].map((y) => (
+              <mesh key={y} position={[0, y, 0.455]}><planeGeometry args={[0.66, 0.08]} /><meshBasicMaterial ref={i === 0 && y === 0.3 ? lights : undefined} color={glow(color, 1.4)} toneMapped={false} /></mesh>
+            ))}
+            <mesh position={[0, 1.42, 0]}><boxGeometry args={[0.92, 0.04, 0.92]} /><meshBasicMaterial color={glow(color, 1.1)} toneMapped={false} /></mesh>
+          </group>
+        ))}
+        <mesh position={[0, 0.8, 0]} visible={false}><boxGeometry args={[2, 1.8, 1.6]} /><meshBasicMaterial /></mesh>
+      </group>
       <mesh position={[0, 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[1.0, 1.08, 32]} />
-        <meshBasicMaterial color={selected ? "#ffffff" : "#2a2f4a"} toneMapped={false} />
+        <ringGeometry args={[1.0, selected ? 1.12 : 1.06, 40]} />
+        <meshBasicMaterial color={glow(selected ? "#ffffff" : color, selected ? 2 : 1.2)} toneMapped={false} />
       </mesh>
-      <Label position={[0, 1.6, 0]} center distanceFactor={13} style={{ pointerEvents: "none" }} zIndexRange={[5, 0]}>
-        <div className={"chaos-tag s-" + status}>
-          {name}
-          <small>{fault ? `${fault} · ` : ""}{status}</small>
+      <Label position={[0, 2.05, 0]} center distanceFactor={11} zIndexRange={[8, 0]} style={{ pointerEvents: selected ? "auto" : "none" }}>
+        <div className={"chaos-tag s-" + status + (selected ? " is-selected" : "")}>
+          <span>{svc.name}</span>
+          <small>{fault ? `${fault === "flood" ? "flooded" : fault === "kill" ? "killed" : "slow"} · ` : ""}{status}{scaled ? " · x3" : ""}</small>
+          {selected && (
+            <div className="tag-tools" onPointerDown={(e) => e.stopPropagation()}>
+              {(["kill", "slow", "flood"] as Fault[]).map((f) => (
+                <button key={f} type="button" className={fault === f ? "is-on" : ""} onClick={(e) => { e.stopPropagation(); onFault(svc.id, fault === f ? undefined : f); }}>
+                  {f === "kill" ? "Kill" : f === "slow" ? "Slow" : "Flood"}
+                </button>
+              ))}
+              <button type="button" className={scaled ? "is-on good" : "good"} onClick={(e) => { e.stopPropagation(); onScale(svc.id); }}>Autoscale</button>
+            </div>
+          )}
         </div>
       </Label>
     </group>
@@ -57,70 +83,72 @@ function ServiceBox({ id, name, pos, status, fault, selected, onSelect }: {
 
 function Flow({ a, b, active, hot }: { a: THREE.Vector3; b: THREE.Vector3; active: boolean; hot: boolean }) {
   const refs = useRef<(THREE.Mesh | null)[]>([]);
-  useFrame(({ clock }) => {
+  const phase = useRef(Math.random());
+  useFrame((_, dt) => {
+    phase.current += dt * (hot ? 0.9 : 0.35);
     refs.current.forEach((m, i) => {
       if (!m) return;
       m.visible = active;
-      const t = (clock.elapsedTime * (hot ? 0.9 : 0.4) + i / 2) % 1;
-      m.position.lerpVectors(a, b, t);
+      m.position.lerpVectors(a, b, (phase.current + i / 3) % 1);
     });
   });
   return (
     <>
-      {[0, 1].map((i) => (
+      {[0, 1, 2].map((i) => (
         <mesh key={i} ref={(el) => { refs.current[i] = el; }}>
           <boxGeometry args={[0.1, 0.1, 0.1]} />
-          <meshBasicMaterial color={hot ? "#ff5d73" : "#ffb454"} toneMapped={false} />
+          <meshBasicMaterial color={glow(hot ? "#ff5d73" : "#ffd27a", 3)} toneMapped={false} />
         </mesh>
       ))}
     </>
   );
 }
 
-interface Props {
-  arch: Architecture;
-  setup: Setup;
-  outcome: Outcome;
-  selected: string | null;
-  onSelect: (id: string) => void;
-}
-
-export default function ChaosBoard({ arch, setup, outcome, selected, onSelect }: Props) {
-  const pos = useMemo(() => new Map(arch.services.map((s) => [s.id, s.pos])), [arch]);
+export default function ChaosBoard({ arch, setup, outcome, selected, onSelect, onCycle, onFault, onScale, bloom }: Props) {
   const layer = useRef<HTMLDivElement>(null);
+  const pos = useMemo(() => new Map(arch.services.map((s) => [s.id, s.pos])), [arch]);
   return (
     <div className="canvas-host">
-    <Canvas dpr={[1, 2]} camera={{ position: [0, 13, 13.5], fov: 40, near: 0.1, far: 80 }}>
-      <LabelLayer value={layer}>
-        <FitCamera base={CHAOS_CAMERA} />
-      <color attach="background" args={["#0a0b12"]} />
-      <fog attach="fog" args={["#0a0b12", 20, 40]} />
-      <ambientLight intensity={1.2} color="#9aa3d8" />
-      <directionalLight position={[5, 10, 6]} intensity={1.6} color="#d3dbff" />
-      <mesh position={[0, -0.1, 0]}><cylinderGeometry args={[7.4, 7.4, 0.2, 10]} /><meshStandardMaterial color="#10121d" flatShading /></mesh>
-      {arch.edges.map((e) => {
-        const pa = pos.get(e.from)!, pb = pos.get(e.to)!;
-        const a = new THREE.Vector3(pa[0], 0.55, pa[2]);
-        const b = new THREE.Vector3(pb[0], 0.55, pb[2]);
-        const key = edgeKey(e);
-        const spreading = outcome.spreading.includes(key);
-        const protectedEdge = (setup.mitigations[key] ?? "none") !== "none";
-        const color = spreading ? "#ff5d73" : protectedEdge ? "#3ddccb" : "#4a5073";
-        const targetDown = outcome.status[e.to] === "down";
-        return (
-          <group key={key}>
-            <Line points={[a, b]} color={color} lineWidth={spreading ? 2.6 : 1.5} transparent opacity={0.85} dashed={e.kind !== "hard"} dashSize={0.25} gapSize={0.18} />
-            <Flow a={a} b={b} active={!targetDown && outcome.status[e.from] !== "down"} hot={spreading} />
-          </group>
-        );
-      })}
-      {arch.services.map((s) => (
-        <ServiceBox key={s.id} id={s.id} name={s.name} pos={s.pos} status={outcome.status[s.id]} fault={setup.faults[s.id]} selected={selected === s.id} onSelect={onSelect} />
-      ))}
-      <OrbitControls enablePan={false} minDistance={9} maxDistance={26} maxPolarAngle={Math.PI / 2.3} minPolarAngle={Math.PI / 6} />
-      </LabelLayer>
-    </Canvas>
-    <div ref={layer} className="label-layer" />
+      <Canvas dpr={[1, bloom ? 1.5 : 2]} camera={{ position: CAMERA, fov: 40, near: 0.1, far: 80 }} onPointerMissed={() => onSelect(null)}>
+        <LabelLayer value={layer}>
+          <FitCamera base={CAMERA} wideAspect={1.0} />
+          <color attach="background" args={["#090a14"]} />
+          <fog attach="fog" args={["#090a14", 45, 110]} />
+          <hemisphereLight args={["#8d98e8", "#1a1030", 1.2]} />
+          <directionalLight position={[5, 10, 6]} intensity={1.4} color="#e4e8ff" />
+          <mesh position={[0, -0.12, 0]}><cylinderGeometry args={[7.6, 7.2, 0.24, 10]} /><meshStandardMaterial color="#141830" flatShading /></mesh>
+          <mesh position={[0, 0.005, 0]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[7.48, 7.54, 10]} /><meshBasicMaterial color={glow("#ffb454", 0.9)} toneMapped={false} /></mesh>
+          {arch.edges.map((e) => {
+            const pa = pos.get(e.from)!, pb = pos.get(e.to)!;
+            const a = new THREE.Vector3(pa[0], 0.6, pa[2]);
+            const b = new THREE.Vector3(pb[0], 0.6, pb[2]);
+            const mid = new THREE.Vector3().lerpVectors(a, b, 0.5);
+            const key = edgeKey(e);
+            const mit = setup.mitigations[key] ?? "none";
+            const spreading = outcome.spreading.includes(key);
+            const color = spreading ? "#ff5d73" : mit !== "none" ? "#3ddccb" : "#5b6399";
+            return (
+              <group key={key}>
+                <Line points={[a, b]} color={color} lineWidth={spreading ? 3 : 1.8} transparent opacity={0.9} dashed={e.kind !== "hard"} dashSize={0.25} gapSize={0.18} />
+                <Flow a={a} b={b} active={outcome.status[e.to] !== "down" && outcome.status[e.from] !== "down"} hot={spreading} />
+                <Label position={[mid.x, mid.y + 0.15, mid.z]} center distanceFactor={11} zIndexRange={[7, 0]} style={{ pointerEvents: "auto" }}>
+                  <button type="button" className={"edge-badge m-" + mit + (spreading ? " is-hot" : "")} onClick={(ev) => { ev.stopPropagation(); onCycle(e); }}
+                    title={`${e.note} Click to change protection.`}>
+                    {MIT_SHORT[mit]}
+                  </button>
+                </Label>
+              </group>
+            );
+          })}
+          {arch.services.map((s) => (
+            <Rack key={s.id} svc={s} status={outcome.status[s.id]} fault={setup.faults[s.id]} scaled={!!setup.scaled[s.id]} selected={selected === s.id}
+              onSelect={(id) => onSelect(selected === id ? null : id)} onFault={onFault} onScale={onScale} />
+          ))}
+          <OrbitControls enablePan={false} minDistance={10} maxDistance={48} maxPolarAngle={Math.PI / 2.4} minPolarAngle={Math.PI / 6} />
+          {bloom && <Bloom strength={0.45} radius={0.4} threshold={1.0} />}
+        </LabelLayer>
+      </Canvas>
+      <div ref={layer} className="label-layer" />
     </div>
   );
 }

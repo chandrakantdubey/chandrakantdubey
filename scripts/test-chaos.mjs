@@ -106,3 +106,20 @@ for (const c of CHALLENGES) {
 }
 
 console.log("chaos: all tests passed");
+
+// Puzzle scoring: the intended fixes hit par, extra changes cost stars, and the cycle order is sane.
+import { PAR, changesMade, starsFor, mitigationOptions } from "../src/stations/chaos/engine.ts";
+for (const c of CHALLENGES) {
+  const base = setupFor(c);
+  const fixed = { ...base, mitigations: { ...solutions[c.id].mitigations }, scaled: { ...solutions[c.id].scaled } };
+  assert.equal(changesMade(fixed), PAR[c.id], `${c.id}: par matches the reference fix`);
+  assert.equal(starsFor(c, evaluate(arch, fixed), fixed), 3);
+  assert.equal(starsFor(c, evaluate(arch, base), base), 0);
+  // Pile on every protection: still solved (or not), but never three stars.
+  const all = { ...fixed, mitigations: Object.fromEntries(arch.edges.map((e) => [edgeKey(e), "breaker"])), scaled: { ...fixed.scaled } };
+  const st = starsFor(c, evaluate(arch, all), all);
+  assert.ok(st < 3, `${c.id}: brute force must not earn three stars`);
+}
+assert.deepEqual(mitigationOptions(arch.edges.find((e) => e.from === "matchmaker")), ["none", "breaker", "retry"]);
+assert.ok(mitigationOptions(arch.edges.find((e) => e.from === "auth")).includes("fallback"));
+console.log("chaos scoring: passed");

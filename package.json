@@ -8,13 +8,13 @@
     "build": "tsc -b && vite build && node scripts/check-bundle-budget.mjs",
     "lint": "eslint src",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types scripts/test-forge.mjs && node --experimental-strip-types scripts/test-chaos.mjs && node --experimental-strip-types scripts/test-blast.mjs && node --experimental-strip-types scripts/test-terminal.mjs && node --experimental-strip-types scripts/test-contact.mjs",
+    "test": "node --experimental-strip-types scripts/test-forge.mjs && node --experimental-strip-types scripts/test-chaos.mjs && node --experimental-strip-types scripts/test-game.mjs && node --experimental-strip-types scripts/test-terminal.mjs && node --experimental-strip-types scripts/test-contact.mjs",
     "typecheck:api": "tsc -p tsconfig.api.json",
     "test:budget": "node scripts/check-bundle-budget.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
     "@fontsource-variable/jetbrains-mono": "^6.0.1",
-    "@fontsource-variable/space-grotesk": "^6.0.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "lucide-react": "^1.70.0",

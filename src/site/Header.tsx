@@ -3,8 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { links } from "../content/site";
 
 const NAV = [
-  { href: "#lab", label: "Play" },
   { href: "#work", label: "Work" },
+  { href: "#lab", label: "Play" },
   { href: "#experience", label: "Experience" },
   { href: "#skills", label: "Skills" },
   { href: "#contact", label: "Contact" },
@@ -21,7 +21,7 @@ export default function Header() {
   return (
     <header className={"site-header" + (solid ? " is-solid" : "")}>
       <a href="#top" className="brand" aria-label="Chandrakant Dubey, back to top">
-        <span className="brand-mark" aria-hidden="true">CD</span>
+        <span className="brand-mark" aria-hidden="true">cd</span>
         <span className="brand-name">Chandrakant Dubey</span>
       </a>
       <nav aria-label="Primary">

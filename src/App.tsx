@@ -10,7 +10,7 @@ import { useSite } from "./store";
 const Terminal = lazy(() => import("./stations/terminal/Terminal"));
 const Forge = lazy(() => import("./stations/forge/Forge"));
 const Chaos = lazy(() => import("./stations/chaos/Chaos"));
-const BlastRadius = lazy(() => import("./stations/blast/BlastRadius"));
+const OnCall = lazy(() => import("./stations/game/OnCall"));
 
 function ActiveStation() {
   const active = useSite((s) => s.active);
@@ -23,7 +23,7 @@ function ActiveStation() {
         {active === "terminal" && <Terminal onClose={close} />}
         {active === "forge" && <Forge onClose={close} />}
         {active === "chaos" && <Chaos />}
-        {active === "blast" && <BlastRadius onClose={close} />}
+        {active === "game" && <OnCall onClose={close} />}
       </Suspense>
     </StationShell>
   );
@@ -35,14 +35,27 @@ export default function App() {
     if (/^#forge=[A-Za-z0-9_-]+$/.test(window.location.hash)) useSite.getState().open("forge");
   }, []);
 
+  // Reveal sections as they scroll in. Without IntersectionObserver everything is simply visible.
+  useEffect(() => {
+    const items = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (!("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("is-in")); return; }
+    document.documentElement.classList.add("reveal-ready");
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    }, { rootMargin: "0px 0px 12% 0px", threshold: 0 });
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
   return (
     <>
       <a className="skip" href="#work">Skip to content</a>
+      <div className="sky" aria-hidden="true" />
       <Header />
       <main>
         <Hero />
-        <Lab />
         <Work />
+        <Lab />
         <Experience />
         <Skills />
         <ContactSection />

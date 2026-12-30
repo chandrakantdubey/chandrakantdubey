@@ -384,3 +384,45 @@ export function designFromHash(hash: string): Design | null {
   const m = /^#forge=([A-Za-z0-9_-]+)$/.exec(hash);
   return m ? decodeDesign(m[1]) : null;
 }
+
+/* ---------- Contracts: client briefs with a budget ---------- */
+
+export interface Contract {
+  id: string;
+  client: string;
+  title: string;
+  brief: string;
+  scenario: string;
+  /** Share of requests that must be served, 0..1. */
+  minServed: number;
+  maxCost: number;
+  maxP99: number;
+}
+
+export const CONTRACTS: readonly Contract[] = [
+  { id: "tuesday", client: "A bakery with a website", title: "First client", brief: "Quiet traffic, tight budget. They mostly want the menu to load, for under $200 a month.", scenario: "tuesday", minServed: 0.99, maxCost: 200, maxP99: 120 },
+  { id: "launch", client: "A startup with a launch date", title: "Launch day", brief: "Marketing promised a soft launch. Plan for 3,600 requests a second anyway, on $420 a month.", scenario: "launch", minServed: 0.98, maxCost: 420, maxP99: 160 },
+  { id: "viral", client: "Someone who got very lucky", title: "Going viral", brief: "16,000 requests a second at peak. Survive it for under $1,000 a month without selling the office chairs.", scenario: "viral", minServed: 0.95, maxCost: 1000, maxP99: 220 },
+];
+
+export interface ContractResult {
+  served: boolean;
+  budget: boolean;
+  fast: boolean;
+  stars: 0 | 1 | 2 | 3;
+}
+
+/** One star for serving the traffic, then one each for staying on budget and staying fast. */
+export function scoreContract(contract: Contract, report: Report): ContractResult {
+  const served = report.valid && report.availability >= contract.minServed;
+  const budget = report.cost <= contract.maxCost;
+  const fast = report.p99 <= contract.maxP99;
+  const stars = (served ? 1 + (budget ? 1 : 0) + (fast ? 1 : 0) : 0) as ContractResult["stars"];
+  return { served, budget, fast, stars };
+}
+
+/** Run the same design at a fraction of the scenario's traffic, for the load-test ramp. */
+export function simulateAt(design: Design, scenario: Scenario, fraction: number): Report {
+  const f = Math.max(0.01, Math.min(1, fraction));
+  return simulate(design, { ...scenario, avg: scenario.avg * f });
+}

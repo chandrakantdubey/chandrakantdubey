@@ -113,3 +113,27 @@ function build(spec) {
 }
 
 console.log("forge: all tests passed");
+
+// Contracts: a naive design fails launch day, a sensible one earns all three stars, and overspending costs a star.
+import { CONTRACTS, scoreContract, simulateAt } from "../src/stations/forge/model.ts";
+{
+  const launchC = CONTRACTS.find((c) => c.id === "launch");
+  const naive = build({ nodes: [["api", "api"], ["db", "db"]], edges: [["users", "api"], ["api", "db"]] });
+  assert.equal(scoreContract(launchC, simulate(naive, launch)).stars, 0);
+  const good = build({
+    nodes: [["cdn", "cdn", 1, 3], ["lb", "lb", 2, 3], ["a1", "api", 3, 2], ["a2", "api", 3, 4], ["c", "cache", 4, 3], ["db", "db", 5, 3]],
+    edges: [["users", "cdn"], ["cdn", "lb"], ["lb", "a1"], ["lb", "a2"], ["a1", "c"], ["a2", "c"], ["c", "db"]],
+  });
+  assert.equal(scoreContract(launchC, simulate(good, launch)).stars, 3);
+  let pricey = good;
+  for (let x = 6; x < 9; x++) pricey = toggleEdge(addBlock(pricey, "db", x, 0), "c1", `db${x - 4}`);
+  const r = scoreContract(launchC, simulate(pricey, launch));
+  assert.equal(r.budget, false);
+  assert.ok(r.stars <= 2);
+  // The ramp starts gentle and ends at the full scenario.
+  assert.ok(simulateAt(naive, launch, 0.1).availability > simulateAt(naive, launch, 1).availability);
+  assert.equal(simulateAt(naive, launch, 1).offered, simulate(naive, launch).offered);
+  const tuesdayC = CONTRACTS.find((c) => c.id === "tuesday");
+  assert.equal(scoreContract(tuesdayC, simulate(naive, tuesday)).stars, 3, "the first contract is meant to be easy");
+}
+console.log("forge contracts: passed");

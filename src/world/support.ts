@@ -1,3 +1,5 @@
+import type { StationId } from "../content/site";
+
 export function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
@@ -11,28 +13,28 @@ export function prefersReducedMotion(): boolean {
   return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Layout of the island. Stations sit on an inner ring, projects on an outer ring. */
-export const STATION_LAYOUT = {
-  blast: { angle: 45, radius: 2.7 },
-  chaos: { angle: 135, radius: 2.7 },
-  forge: { angle: 225, radius: 2.7 },
-  terminal: { angle: 315, radius: 2.7 },
-} as const;
+export const ISLAND_RADIUS = 10.4;
+export const STATION_RADIUS = 3.6;
+export const PROJECT_RADIUS = 7.7;
 
-export const PROJECT_RADIUS = 6.1;
+/** Stations sit on an inner ring, projects on an outer ring. */
+export const STATION_ANGLE: Record<StationId, number> = { game: 45, chaos: 135, forge: 225, terminal: 315 };
 
 export function polar(angleDeg: number, radius: number): [number, number] {
   const a = (angleDeg * Math.PI) / 180;
   return [Math.cos(a) * radius, Math.sin(a) * radius];
 }
 
-export function stationPosition(id: keyof typeof STATION_LAYOUT): [number, number, number] {
-  const { angle, radius } = STATION_LAYOUT[id];
-  const [x, z] = polar(angle, radius);
+export function stationPosition(id: StationId): [number, number, number] {
+  const [x, z] = polar(STATION_ANGLE[id], STATION_RADIUS);
   return [x, 0, z];
 }
 
-export function projectPosition(index: number): [number, number, number] {
-  const [x, z] = polar(index * 60 + 15, PROJECT_RADIUS);
+export function projectAngle(index: number, count: number): number {
+  return (360 / count) * index + 90;
+}
+
+export function projectPosition(index: number, count: number): [number, number, number] {
+  const [x, z] = polar(projectAngle(index, count), PROJECT_RADIUS);
   return [x, 0, z];
 }

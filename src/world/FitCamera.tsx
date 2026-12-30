@@ -7,7 +7,7 @@ export default function FitCamera({ base, wideAspect = 1.05 }: { base: [number, 
   const { camera, size } = useThree();
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
-    const k = Math.min(1.9, Math.max(1, wideAspect / aspect));
+    const k = Math.min(2.7, Math.max(1, wideAspect / aspect));
     camera.position.set(base[0] * k, base[1] * k, base[2] * k);
     camera.lookAt(new THREE.Vector3(0, 0, 0));
     camera.updateProjectionMatrix();

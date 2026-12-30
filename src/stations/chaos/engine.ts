@@ -284,3 +284,26 @@ export function postmortem(arch: Architecture, setup: Setup, outcome: Outcome): 
   }
   return [...new Set(tips)];
 }
+
+/* ---------- Puzzle scoring ---------- */
+
+/** Fewest changes that solve each incident. */
+export const PAR: Record<string, number> = { "analytics-hang": 1, "redis-down": 2, newsletter: 2, "db-slow": 1 };
+
+/** Protections added plus services scaled. Faults are the incident, not the fix, so they do not count. */
+export function changesMade(setup: Setup): number {
+  const mits = Object.values(setup.mitigations).filter((m) => m && m !== "none").length;
+  const scaled = Object.values(setup.scaled).filter(Boolean).length;
+  return mits + scaled;
+}
+
+export function starsFor(challenge: Challenge, outcome: Outcome, setup: Setup): 0 | 1 | 2 | 3 {
+  if (!passes(challenge, outcome)) return 0;
+  const over = changesMade(setup) - (PAR[challenge.id] ?? 1);
+  return over <= 0 ? 3 : over <= 2 ? 2 : 1;
+}
+
+/** The protections an edge offers, in the order a click cycles through them. */
+export function mitigationOptions(edge: Edge): Mitigation[] {
+  return edge.cacheable ? ["none", "breaker", "retry", "fallback"] : ["none", "breaker", "retry"];
+}

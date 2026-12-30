@@ -5,7 +5,7 @@ export type TerminalAction =
   | { type: "open"; url: string }
   | { type: "contact" }
   | { type: "close" }
-  | { type: "station"; id: "blast" | "chaos" | "forge" };
+  | { type: "station"; id: "game" | "chaos" | "forge" };
 
 export interface CommandResult {
   lines: string[];
@@ -21,7 +21,7 @@ const FILES: Record<string, () => string[]> = {
   "about.txt": () => [profile.pitch],
   "skills.txt": () => skills.map((g) => `${g.title}: ${g.tools.join(", ")}`),
   "experience.txt": () => experience.map((e) => `${e.period}  ${e.company}, ${e.title}`),
-  "projects.txt": () => projects.map((p) => `${p.id.padEnd(11)} ${p.name}`),
+  "projects.txt": () => projects.map((p) => `${p.id.padEnd(13)} ${p.name}`),
   "secrets.txt": () => ["Permission denied. Nice try, though."],
 };
 
@@ -41,10 +41,10 @@ export function run(input: string, now: Date = new Date()): CommandResult {
           "Available commands:",
           "  whoami        who is this person",
           "  projects      the six things that escaped localhost",
-          "  project <id>  details, e.g. project blackout",
+          "  project <id>  details, e.g. project reanimate",
           "  experience    where I have been paid to break things",
           "  skills        what I know, grouped",
-          "  play          open a station: blast, chaos or forge",
+          "  play          open a station: game, chaos or forge",
           "  contact       jump to the contact form",
           "  resume        download the PDF",
           "  github | linkedin",
@@ -58,12 +58,12 @@ export function run(input: string, now: Date = new Date()): CommandResult {
     case "projects":
       return {
         lines: [
-          ...projects.map((p) => `${pad(p.id, 11)} ${pad(p.name, 18)} ${p.label}${p.status ? ` (${p.status.toLowerCase()})` : ""}`),
+          ...projects.map((p) => `${pad(p.id, 13)} ${pad(p.name, 22)} ${p.label}${p.status ? ` (${p.status.toLowerCase()})` : ""}`),
           "Type: project <id> for details.",
         ],
       };
     case "project": {
-      if (!arg) return { lines: ["Usage: project <id>. Try: project blackout"] };
+      if (!arg) return { lines: ["Usage: project <id>. Try: project reanimate"] };
       const p = projects.find((x) => x.id === arg || x.name.toLowerCase() === arg);
       if (!p) return { lines: [`No such project: ${arg}. Try the \`projects\` command.`] };
       return {
@@ -89,9 +89,9 @@ export function run(input: string, now: Date = new Date()): CommandResult {
     case "linkedin":
       return { lines: [links.linkedin], action: { type: "open", url: links.linkedin } };
     case "play": {
-      const map: Record<string, "blast" | "chaos" | "forge"> = { blast: "blast", game: "blast", chaos: "chaos", forge: "forge", build: "forge" };
+      const map: Record<string, "game" | "chaos" | "forge"> = { game: "game", oncall: "game", "on-call": "game", chaos: "chaos", forge: "forge", build: "forge" };
       const id = map[arg];
-      if (!id) return { lines: ["Pick one: play blast, play chaos, play forge."] };
+      if (!id) return { lines: ["Pick one: play game, play chaos, play forge."] };
       return { lines: [`Launching ${id}...`], action: { type: "station", id } };
     }
     case "ls":

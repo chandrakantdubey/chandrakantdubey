@@ -31,8 +31,8 @@ export default function World() {
     <div ref={wrap} className="world-canvas" aria-hidden="true">
       <Canvas
         frameloop={paused ? "never" : "always"}
-        dpr={lowPower ? [1, 1.5] : [1, 2]}
-        camera={{ position: [14, 11, 16], fov: 40, near: 0.1, far: 120 }}
+        dpr={lowPower ? [1, 1.5] : [1, 1.75]}
+        camera={{ position: [12, 13.5, 24], fov: 40, near: 0.1, far: 160 }}
         gl={{ antialias: !lowPower, powerPreference: "high-performance" }}
       >
         <LabelLayer value={layer}>
