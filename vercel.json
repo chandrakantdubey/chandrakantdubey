@@ -21,28 +21,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    {
-      "source": "/play/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/lab/:path*",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/engineering",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/access",
-      "destination": "/index.html"
-    }
-  ],
-  "functions": {
-    "api/packet.ts": {
-      "includeFiles": "src/play/packetEngine.js"
-    }
-  }
+  ]
 }

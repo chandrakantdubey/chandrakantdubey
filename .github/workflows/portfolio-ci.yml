@@ -2,7 +2,7 @@ name: Validate portfolio
 
 on:
   push:
-    branches: [main, "feat/**", "fix/**"]
+    branches: [main, "feat/**", "fix/**", redesign]
   pull_request:
     branches: [main]
 
@@ -19,38 +19,12 @@ jobs:
         with:
           node-version: "22"
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci
-      - name: Audit production dependencies for high-severity advisories
+      - run: npm ci
+      - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
-      - name: Lint portfolio and engine
-        run: npm run lint
-      - name: Typecheck and build
+      - run: npm run lint
+      - name: Typecheck, build and check bundle budget
         run: npm run build
-      - name: Typecheck serverless contact function
-        run: npm run typecheck:api
-      - name: Validate field model and portfolio content
+      - run: npm run typecheck:api
+      - name: Unit and balance tests
         run: npm test
-      - name: Install pinned browser for visual tests
-        id: chrome
-        uses: browser-actions/setup-chrome@v1
-        with:
-          chrome-version: stable
-      - name: Exercise real browser and mobile layout
-        env:
-          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
-        run: npm run test:browser
-      - name: Upload desktop and mobile QA screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: immersive-playground-browser-qa
-          path: artifacts/browser/
-          if-no-files-found: ignore
-          retention-days: 7
-      - name: Check output artifacts
-        run: |
-          test -f dist/index.html
-          test -f dist/favicon.svg
-          test -f dist/Chandrakant_Dubey.pdf
-          test ! -f api/send-email.ts

@@ -1,59 +1,54 @@
-<div align="center">
-  <a href="https://chandrakantdubey.vercel.app/">
-    <img src="./assets/readme-cover.svg" alt="Chandrakant Dubey — full-stack engineer. Build it. Break it. Fix it. Ship it." width="100%" />
-  </a>
+# Chandrakant Dubey, portfolio
 
-  <p><strong>Full-stack engineering · Backend systems · Cloud · Applied AI</strong></p>
-  <p>
-    <a href="https://chandrakantdubey.vercel.app/">The interactive portfolio</a> &nbsp;·&nbsp;
-    <a href="https://www.linkedin.com/in/chandra-kant-dubey/">LinkedIn</a> &nbsp;·&nbsp;
-    <a href="https://chandrakantdubey.vercel.app/Chandrakant_Dubey.pdf">Résumé</a> &nbsp;·&nbsp;
-    <a href="mailto:919chandrakant@gmail.com">Email</a>
-  </p>
-</div>
+A portfolio built as a small floating 3D island. The six projects are buildings. Four stations hold things you can use:
 
-I build products end to end: the interfaces people see, the APIs they blame, and the infrastructure quietly keeping everything alive. Based in **Mumbai, India**; currently a **Full Stack Engineer at Adeptken**.
-
-My comfort zone is **React / TypeScript, Python / FastAPI, Node.js, databases, cloud delivery, and the awkward space between “it works” and “it works in production.”** Lately I’m also building with LLMs and ML-backed systems—where latency and cost still have the final say.
-
-## Code that escaped localhost
-
-| What I built | Why it exists | Under the hood |
-| :--- | :--- | :--- |
-| **[Blackout Protocol](https://github.com/chandrakantdubey/blackout-protocol)** | Cooperative city-grid repair game. Six roles, shared live maps, and teamwork that sometimes even works. | Next.js · TypeScript · Colyseus · WebSockets |
-| **[Timesheet](https://github.com/chandrakantdubey/timesheet)** · *Prototype* | Timesheets, leave, attendance, and a browser extension. Apparently paperwork needed microservices. | React · Node.js · Oracle · Chrome MV3 |
-| **[StyleScape](https://github.com/chandrakantdubey/style-scape)** | A procedural SVG design studio with seeded patterns and CSS/SVG/PNG export. One gradient was not enough. [Try it](https://style-scape-flax.vercel.app/). | React · TypeScript · Zustand · SVG |
-| **[Pokédex RPG](https://github.com/chandrakantdubey/pokedex-backend)** | FastAPI game backend for a [React Native / Expo client](https://github.com/chandrakantdubey/pokedex). Because even imaginary creatures deserve persistent state. | FastAPI · React Native · PostgreSQL · SQLAlchemy |
-| **[FitStream](https://github.com/chandrakantdubey/fitstream)** | Fitness PWA with workouts, GPS routes, and progress tracking. Push-ups remain stubbornly non-automatable. | React · FastAPI · Leaflet · SQLite |
-| **[FarmPulse](https://github.com/chandrakantdubey/farmpulse)** · *In development* | Sensor-analytics prototype using synthetic farm data. The telemetry is real; the crops are not. | Next.js · FastAPI · TimescaleDB · Docker |
-
-Other rabbit holes include a [local-first notebook](https://github.com/chandrakantdubey/mh15). The rest are in [the repositories tab](https://github.com/chandrakantdubey?tab=repositories), where side projects occasionally outnumber sensible decisions.
-
-## Yes, I have shipped things with other humans
-
-| Where | When | What I worked on |
-| :--- | :--- | :--- |
-| **Adeptken** · Full Stack Engineer | Jan 2026 – present | Enterprise workflows, backend services, and cloud infrastructure. |
-| **Nutriiya** · Full Stack Engineer (contract) | Sep 2025 – Jan 2026 | Product interfaces, caching, and backend features for nutrition software. |
-| **Kintree** · Full Stack Developer | Nov 2024 – Jan 2026 | Collaborative family-graph interfaces, real-time features, and APIs. |
-| **Uvation** · Software Engineer (Frontend) | Aug 2023 – Oct 2024 | Commerce experiences and customer-facing frontend systems. |
-
-Some of that team work is public: [Uvation Marketplace](https://marketplace.uvation.com), [Uvation Rewards](https://rewards.uvation.com), [Kintree](https://kintree.com), [Bombay Dyeing Retail](https://retail.bombaydyeing.com/), [Brush of Hope](https://brushofhope.life), and [Nutriiya](https://nutriiya.com). These are **team contributions**, not personal open-source repositories.
-
-Other projects live inside bank intranets: **i-Compass** (performance reviews), **VAMS** (vendor timesheets), and internal **learning & development** and **CSR** portals. No public demos; security teams tend to appreciate that.
-
-## My usual suspects
-
-| | Things I reach for |
+| Station | What it is |
 | :--- | :--- |
-| **Web** | React, TypeScript, Next.js, React Native, Tailwind CSS |
-| **Services** | Python, FastAPI, Node.js, Express, REST APIs, SQLAlchemy |
-| **Data** | PostgreSQL, Oracle, Redis, SQLite, MongoDB |
-| **Infrastructure** | AWS, Docker, Kubernetes, Terraform, GitHub Actions, Linux |
-| **Systems & AI** | Distributed systems, caching, observability, LLM applications, ML pipelines |
+| **Blast Radius** | A 3D tower-defense game. Rate limiters, caches, circuit breakers and autoscalers defend a core from eight waves of traffic. |
+| **Chaos Lab** | The architecture of Blackout Protocol. Kill, slow or flood services, change how they protect themselves, and read what actually happened. |
+| **The Forge** | A system-design builder with a load test. Share the design as a link, export it as a PNG, or send it to me as a project brief. |
+| **Operator Terminal** | A working terminal. `help` is a good start. `sudo hire-me` is a better one. |
 
-## Have a problem worth overengineering?
+[Live site](https://chandrakantdubey.vercel.app/) · [LinkedIn](https://www.linkedin.com/in/chandra-kant-dubey/) · [Résumé](https://chandrakantdubey.vercel.app/Chandrakant_Dubey.pdf) · [Email](mailto:919chandrakant@gmail.com)
 
-I prefer the boring kind of reliability and the interesting kind of product. If you are building something ambitious, [say hello](mailto:919chandrakant@gmail.com) or [explore the portfolio](https://chandrakantdubey.vercel.app/)—which includes playable games because apparently I cannot leave well enough alone.
+## Stack
 
-<p align="center"><em>Built with curiosity, maintained with tests, occasionally repaired with coffee.</em></p>
+React 19, TypeScript, Vite, Tailwind CSS 4, three.js through `@react-three/fiber` and `drei`, Zustand. The contact form posts to a Vercel Function that sends mail through Resend (see [`api/README.md`](./api/README.md)).
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # engine, balance and contact API tests
+npm run lint
+npm run build      # typecheck, build, bundle-budget check
+```
+
+The contact API needs `RESEND_API_KEY` on Vercel. Without it the form falls back to opening your email app.
+
+## How it is organised
+
+```
+src/
+  content/       copy and project data (one place to edit text)
+  world/         the 3D island: scene, camera rig, WebGL detection
+  site/          header, hero and page sections
+  stations/
+    blast/       game engine (pure, tested), 3D board, HUD
+    chaos/       failure-propagation engine (pure, tested), 3D board, panel
+    forge/       load-test model (pure, tested), 3D board, share and export
+    terminal/    command engine (pure, tested), UI
+  contact/       contact form and mailto fallback
+api/contact.ts   serverless contact endpoint
+scripts/         tests and the bundle-budget check
+```
+
+Each station's rules live in a framework-free `engine.ts` or `model.ts`, so they run in Node tests without a browser. `scripts/test-blast.mjs` plays the game with scripted players to keep the difficulty honest: no towers loses early, a lazy player loses, and a sensible build wins.
+
+## Performance and accessibility
+
+- First load is about 70 KiB of gzipped JavaScript. three.js and each station are lazy chunks, enforced by `npm run test:budget`.
+- The 3D scene pauses when it is off screen or a station is open.
+- Every station opens from a regular button, so the whole site works without using the 3D scene. Lite mode, no WebGL and reduced-motion settings are all handled.
+- Station overlays trap focus, close on Escape and return focus to where they were opened.
